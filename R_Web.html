@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Relationship Web | The Library of Eiden</title>
+  <link href="character_card.css" rel="stylesheet">
+  <link href="character_sheet.css" rel="stylesheet">
+  <style>
+    .web-stage { position: relative; height: calc(100vh - 170px); min-height: 480px; border: 1px solid var(--celestial-gold-glow);
+      border-radius: 16px; overflow: hidden; background: radial-gradient(circle at 50% 50%, #0b1426 0%, #03060c 100%);
+      box-shadow: 0 20px 50px rgba(0,0,0,.8); }
+    #web { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; user-select: none; }
+    #web.dragging { cursor: grabbing; }
+    .star { fill: #fff; }
+    .edge { fill: none; stroke: var(--celestial-gold); stroke-opacity: .16; stroke-width: 1; vector-effect: non-scaling-stroke; transition: stroke-opacity .25s; }
+    .edge.cross { stroke: var(--magic-glow-color); stroke-opacity: .3; stroke-dasharray: 6 5; }
+    .edge.hot { stroke-opacity: .95; stroke-width: 2; stroke-dasharray: none; }
+    .edge.dim { stroke-opacity: .04; }
+    .planet-label { fill: var(--celestial-gold); font-family: var(--font-heading); letter-spacing: 6px; font-size: 22px; text-anchor: middle; pointer-events: none; opacity: .85; }
+    .node { cursor: pointer; transition: opacity .25s; }
+    .node circle.ring { fill: var(--void-inset); stroke: var(--celestial-gold); stroke-width: 2; }
+    .node:hover circle.ring, .node:focus-visible circle.ring, .node.sel circle.ring { stroke: #fff; stroke-width: 3; }
+    .node:focus-visible { outline: none; }
+    .node.dim { opacity: .2; }
+    .node-label { fill: var(--starlight-bright); font-family: var(--font-heading); font-size: 13px; text-anchor: middle; pointer-events: none; paint-order: stroke; stroke: #03060c; stroke-width: 3px; }
+    #web.far .node-label { opacity: 0; }
+    #web.far .node.sel .node-label, #web.far .node:hover .node-label { opacity: 1; }
+    #indicators { position: absolute; inset: 0; pointer-events: none; }
+    .edge-ind { position: absolute; transform: translate(-50%, -50%); pointer-events: auto; cursor: pointer; background: var(--void-card);
+      border: 1px solid var(--celestial-gold); color: var(--celestial-gold); font-family: var(--font-heading); font-size: .75rem;
+      border-radius: 30px; padding: 5px 12px; white-space: nowrap; box-shadow: 0 0 12px var(--celestial-gold-glow); }
+    .edge-ind:hover { color: #fff; border-color: #fff; }
+    #info { position: absolute; left: 16px; bottom: 16px; background: var(--void-card); border: 1px solid var(--celestial-gold);
+      border-radius: 12px; padding: 14px 18px; max-width: 280px; backdrop-filter: blur(8px); }
+    #info h3 { font-family: var(--font-heading); color: var(--celestial-gold); }
+    #info p { color: var(--starlight-dimmed); font-size: .85rem; margin: 4px 0 10px; }
+    #info a { color: var(--celestial-gold); font-size: .85rem; }
+    .web-controls { position: absolute; right: 16px; top: 16px; display: flex; flex-direction: column; gap: 8px; }
+    .web-controls button { width: 38px; height: 38px; border-radius: 50%; background: var(--void-card); color: var(--celestial-gold);
+      border: 1px solid var(--celestial-gold-glow); cursor: pointer; font-size: 1.1rem; }
+    .web-controls button:hover { border-color: #fff; color: #fff; }
+    .web-hint { position: absolute; right: 16px; bottom: 12px; color: var(--starlight-dimmed); font-size: .75rem; }
+    @media (prefers-reduced-motion: reduce) { .edge, .node { transition: none; } }
+    @media (max-width: 768px) {
+      .web-stage { height: calc(100dvh - 190px); min-height: 420px; }
+      #info { max-width: calc(100% - 32px); }
+      .web-hint { display: none; }
+      .web-controls button { width: 44px; height: 44px; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="vault-nav">
+    <header class="title"><h1>EIDEN</h1><p>Archives Codex</p></header>
+    <ul class="nav-links">
+      <li><a href="index.html">✧ The Archives</a></li>
+      <li><a href="card_gallery.html">✧ Card Gallery</a></li>
+      <li class="active"><a href="R_Web.html">✧ Relationship Web</a></li>
+    </ul>
+  </nav>
+
+  <main class="workspace-container">
+    <h1 class="sheet-title">Relationship Web</h1>
+    <div class="web-stage" id="stage">
+      <svg id="web" role="img" aria-label="Galaxy map of character relationships"></svg>
+      <div id="indicators"></div>
+      <div id="info" hidden></div>
+      <div class="web-controls">
+        <button id="zin" aria-label="Zoom in">+</button>
+        <button id="zout" aria-label="Zoom out">−</button>
+        <button id="zfit" aria-label="Reset view">⌂</button>
+      </div>
+      <p class="web-hint">Drag to pan · scroll to zoom · click a character</p>
+    </div>
+  </main>
+
+  <script src="data.js"></script>
+  <script>
+  // ---- Relationship Web: galaxy of worlds; characters sit on their world; lines come from allyIds ----
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.getElementById('web'), stage = document.getElementById('stage');
+  const ind = document.getElementById('indicators'), info = document.getElementById('info');
+  const mk = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+
+  // World = "Eiden" if tagged, otherwise the character's first origin tag
+  const worldOf = c => c.originTags.find(t => t.toLowerCase() === 'eiden') || c.originTags[0] || 'Unknown';
+  const byId = Object.fromEntries(characters.map(c => [c.id, c]));
+  const adj = {}; characters.forEach(c => adj[c.id] = new Set());
+  const edges = [];
+  characters.forEach(c => (c.allyIds || []).forEach(o => {
+    if (byId[o] && o !== c.id && !adj[c.id].has(o)) { adj[c.id].add(o); adj[o].add(c.id); edges.push([c.id, o]); }
+  }));
+
+  // Layout: worlds around the galaxy centre (biggest first), characters on a ring on each world
+  const groups = {};
+  characters.forEach(c => (groups[worldOf(c)] = groups[worldOf(c)] || []).push(c));
+  const worlds = Object.keys(groups).sort((a, b) => groups[b].length - groups[a].length);
+  const pos = {}, planets = [];
+  const hues = ['#2a4a7f', '#6b3f8f', '#2f7a6d', '#8a5a2b', '#7a2f4a'];
+  worlds.forEach((w, i) => {
+    const n = groups[w].length, R = 70 + 22 * n;
+    const ang = worlds.length > 1 ? Math.PI + (i * 2 * Math.PI / worlds.length) : 0;
+    const cx = worlds.length > 1 ? Math.cos(ang) * 520 : 0, cy = worlds.length > 1 ? Math.sin(ang) * 520 : 0;
+    planets.push({ w, cx, cy, R, color: hues[i % hues.length] });
+    groups[w].forEach((c, j) => {
+      const a = (j / n) * 2 * Math.PI - Math.PI / 2, r = n > 1 ? R * 0.62 : 0;
+      pos[c.id] = { x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r };
+    });
+  });
+
+  // Scene
+  const defs = mk('defs', {}, svg), scene = mk('g', {}, svg);
+  for (let i = 0; i < 260; i++) mk('circle', { class: 'star', cx: (Math.random() - .5) * 3600, cy: (Math.random() - .5) * 2400,
+    r: Math.random() * 1.6 + .3, opacity: Math.random() * .6 + .15 }, scene);
+  planets.forEach((p, i) => {
+    const g = mk('radialGradient', { id: 'pg' + i }, defs);
+    mk('stop', { offset: '0%', 'stop-color': p.color, 'stop-opacity': .55 }, g);
+    mk('stop', { offset: '70%', 'stop-color': p.color, 'stop-opacity': .18 }, g);
+    mk('stop', { offset: '100%', 'stop-color': p.color, 'stop-opacity': .02 }, g);
+    mk('circle', { cx: p.cx, cy: p.cy, r: p.R * 1.5, fill: `url(#pg${i})` }, scene);
+    mk('circle', { cx: p.cx, cy: p.cy, r: p.R, fill: 'none', stroke: p.color, 'stroke-opacity': .6, 'vector-effect': 'non-scaling-stroke' }, scene);
+    mk('text', { class: 'planet-label', x: p.cx, y: p.cy - p.R - 18 }, scene).textContent = p.w.toUpperCase();
+  });
+
+  const edgeEls = edges.map(([a, b], i) => {
+    const A = pos[a], B = pos[b], cross = worldOf(byId[a]) !== worldOf(byId[b]);
+    const mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2, dx = B.x - A.x, dy = B.y - A.y;
+    const bend = (cross ? .22 : .12) * (i % 2 ? 1 : -1);
+    const e = mk('path', { class: 'edge' + (cross ? ' cross' : ''), d: `M${A.x} ${A.y} Q${mx - dy * bend} ${my + dx * bend} ${B.x} ${B.y}` }, scene);
+    e.dataset.a = a; e.dataset.b = b; return e;
+  });
+
+  const nodeEls = {};
+  characters.forEach((c, i) => {
+    const p = pos[c.id], g = mk('g', { class: 'node', tabindex: 0, role: 'button', 'aria-label': c.name }, scene);
+    mk('clipPath', { id: 'cp' + i }, defs).appendChild(mk('circle', { cx: p.x, cy: p.y, r: 24 }));
+    mk('circle', { class: 'ring', cx: p.x, cy: p.y, r: 26 }, g);
+    mk('image', { href: c.portrait, x: p.x - 24, y: p.y - 24, width: 48, height: 48, 'clip-path': `url(#cp${i})`, preserveAspectRatio: 'xMidYMid slice' }, g);
+    mk('text', { class: 'node-label', x: p.x, y: p.y + 44 }, g).textContent = c.name;
+    g.addEventListener('click', e => { e.stopPropagation(); select(c.id); });
+    g.addEventListener('keydown', e => { if (e.key === 'Enter') select(c.id); });
+    nodeEls[c.id] = g;
+  });
+
+  // Selection
+  let sel = null;
+  function select(id) {
+    sel = id;
+    edgeEls.forEach(e => { const hot = id && (e.dataset.a === id || e.dataset.b === id);
+      e.classList.toggle('hot', !!hot); e.classList.toggle('dim', !!id && !hot); });
+    characters.forEach(c => { const el = nodeEls[c.id], on = id && (c.id === id || adj[id].has(c.id));
+      el.classList.toggle('dim', !!id && !on); el.classList.toggle('sel', c.id === id); });
+    if (id) { const c = byId[id];
+      info.innerHTML = `<h3></h3><p></p><a></a>`;
+      info.querySelector('h3').textContent = c.name;
+      info.querySelector('p').textContent = `${c.traits.Species} · ${adj[id].size} connections · ${worldOf(c)}`;
+      const a = info.querySelector('a'); a.href = 'character.html?id=' + encodeURIComponent(c.id); a.textContent = 'Open character sheet →';
+    }
+    info.hidden = !id; indicators();
+  }
+
+  // Pan & zoom
+  let t = { x: 0, y: 0, k: 1 };
+  function apply() { scene.setAttribute('transform', `translate(${t.x} ${t.y}) scale(${t.k})`);
+    svg.classList.toggle('far', t.k < .75); indicators(); }
+  function fit() {
+    const xs = planets.flatMap(p => [p.cx - p.R * 1.5, p.cx + p.R * 1.5]), ys = planets.flatMap(p => [p.cy - p.R * 1.5, p.cy + p.R * 1.5]);
+    const w = stage.clientWidth, h = stage.clientHeight, bx = Math.max(...xs) - Math.min(...xs), by = Math.max(...ys) - Math.min(...ys);
+    t.k = Math.min(w / bx, h / by, 1.4);
+    t.x = w / 2 - ((Math.max(...xs) + Math.min(...xs)) / 2) * t.k; t.y = h / 2 - ((Math.max(...ys) + Math.min(...ys)) / 2) * t.k; apply();
+  }
+  function zoomAt(px, py, f) { const k = Math.min(4, Math.max(.25, t.k * f)), r = k / t.k;
+    t.x = px - (px - t.x) * r; t.y = py - (py - t.y) * r; t.k = k; apply(); }
+  svg.addEventListener('wheel', e => { e.preventDefault(); const r = svg.getBoundingClientRect();
+    zoomAt(e.clientX - r.left, e.clientY - r.top, e.deltaY < 0 ? 1.15 : 1 / 1.15); }, { passive: false });
+  // One finger pans, two fingers pinch-zoom, mouse drags and wheels as before
+  const ptrs = new Map(); let drag = null, pinch = null;
+  const pinchDist = () => { const [a, b] = [...ptrs.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+  svg.addEventListener('pointerdown', e => {
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (ptrs.size === 2) { drag = null; pinch = pinchDist(); }
+    else drag = { x: e.clientX, y: e.clientY, tx: t.x, ty: t.y, moved: false };
+  });
+  window.addEventListener('pointermove', e => {
+    if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (ptrs.size === 2 && pinch) {
+      const [a, b] = [...ptrs.values()], r = svg.getBoundingClientRect(), d = pinchDist();
+      zoomAt((a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top, d / pinch); pinch = d; return;
+    }
+    if (!drag) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (Math.abs(dx) + Math.abs(dy) > 4) { drag.moved = true; svg.classList.add('dragging'); }
+    if (drag.moved) { t.x = drag.tx + dx; t.y = drag.ty + dy; apply(); }
+  });
+  const release = e => {
+    ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null;
+    if (drag && !drag.moved && ptrs.size === 0) select(null);
+    if (ptrs.size === 0) drag = null;
+    svg.classList.remove('dragging');
+  };
+  window.addEventListener('pointerup', release);
+  window.addEventListener('pointercancel', release);
+  const mid = () => [stage.clientWidth / 2, stage.clientHeight / 2];
+  document.getElementById('zin').onclick = () => zoomAt(...mid(), 1.3);
+  document.getElementById('zout').onclick = () => zoomAt(...mid(), 1 / 1.3);
+  document.getElementById('zfit').onclick = () => { select(null); fit(); };
+  window.addEventListener('resize', fit);
+
+  // Edge indicators: allies of the selected character who are off-screen get a pointer at the edge
+  function focusOn(id) { const [w, h] = mid(); t.k = Math.max(t.k, 1); t.x = w - pos[id].x * t.k; t.y = h - pos[id].y * t.k; apply(); }
+  function indicators() {
+    ind.innerHTML = ''; if (!sel) return;
+    const w = stage.clientWidth, h = stage.clientHeight, m = 40;
+    adj[sel].forEach(id => {
+      const sx = pos[id].x * t.k + t.x, sy = pos[id].y * t.k + t.y;
+      if (sx >= 0 && sx <= w && sy >= 0 && sy <= h) return;
+      const b = document.createElement('button'); b.className = 'edge-ind';
+      const left = sx < 0, right = sx > w, up = sy < 0, down = sy > h;
+      b.textContent = `${left ? '◀ ' : ''}${up ? '▲ ' : ''}${byId[id].name}${down ? ' ▼' : ''}${right ? ' ▶' : ''}`;
+      b.style.left = Math.min(w - m - 60, Math.max(m + 60, sx)) + 'px'; b.style.top = Math.min(h - m, Math.max(m, sy)) + 'px';
+      b.onclick = () => focusOn(id); ind.appendChild(b);
+    });
+  }
+  fit();
+  </script>
+</body>
+</html>

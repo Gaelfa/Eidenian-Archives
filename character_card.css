@@ -1,0 +1,461 @@
+:root {
+    /* Backgrounds & Space Elements (Your altered variables) */
+    --void-deep: #050a14;
+    --void-card: rgba(12, 18, 30, 0.92); 
+    --void-inset: rgba(4, 8, 18, 0.65);
+    
+    /* Cosmic / Academia Accents */
+    --celestial-gold: #e2c061;
+    --celestial-gold-glow: rgba(226, 192, 97, 0.25);
+    --celestial-glow-highlight: rgba(226, 192, 97, 0.1);
+    
+    /* Typography Palette */
+    --starlight-bright: #f0f4f8;
+    --starlight-dimmed: #a4b3c6;
+    --magic-glow-color: #e6f2ff;
+    
+    /* Typography Families (Using your custom preference) */
+    --font-heading: 'Avenir', serif;
+    --font-body: 'Avenir', serif;
+}
+
+/* Base Reset & Layout */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: var(--void-deep);
+    /* Dark Academia Library Background Asset with a heavy radial vignette overlay */
+    background-image: 
+        radial-gradient(circle at 50% 30%, rgba(5, 10, 20, 0.4) 0%, rgba(5, 10, 20, 0.95) 80%),
+        url('https://images.unsplash.com/photo-1507842217343-583bb7270b66?q=80&w=1600&auto=format&fit=crop');
+    background-size: cover;
+    background-position: center top;
+    background-attachment: fixed; /* Parallax style freeze for immersive scrolling */
+    color: var(--starlight-bright);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    display: flex;
+}
+
+/* --- LEFT PERSISTENT VAULT NAVIGATION --- */
+.vault-nav {
+    width: 200px;
+    background: rgba(3, 6, 12, 0.96);
+    border-right: 1px solid rgba(226, 192, 97, 0.15);
+    display: flex;
+    flex-direction: column;
+    padding: 20px 14px;
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 10;
+}
+
+.title {
+    text-align: center;
+    margin-bottom: 60px;
+}
+
+.title h1 {
+    font-family: var(--font-heading);
+    color: var(--celestial-gold);
+    letter-spacing: 4px;
+    font-size: 2.2rem;
+}
+
+.title p {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    color: var(--starlight-dimmed);
+    letter-spacing: 2px;
+    margin-top: 6px;
+}
+
+.nav-links {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.nav-links a {
+    color: var(--starlight-dimmed);
+    text-decoration: none;
+    font-family: var(--font-heading);
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    display: block;
+    padding: 10px 14px;
+    border-radius: 6px;
+    border-left: 1px solid transparent;
+}
+
+.nav-links a:hover, .nav.active a {
+    color: var(--celestial-gold);
+    background: rgba(226, 192, 97, 0.04);
+    border-left: 1px solid var(--celestial-gold);
+    text-shadow: 0 0 10px rgba(226, 192, 97, 0.3);
+}
+
+/* 2. Main Workspace Area (Offsets for fixed sidebar) */
+.workspace-container {
+    margin-left: 260px;
+    flex: 1;
+    padding: 40px;
+    display: flex;
+    flex-direction: column;
+}
+
+/* 3. Search & Filter Hub */
+.search-filter-hub {
+    position: relative; /* Establishes positioning context for dropdown drawers */
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 24px;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+}
+
+.search-bubble-wrapper {
+  width: 100%;
+}
+
+.search-bubble-wrapper input {
+    width: 100%;
+    background: rgba(4, 8, 18, 0.75);
+    /* Rounded capsule/bubble shape border */
+    border: 1px solid var(--celestial-gold);
+    border-radius: 50px; 
+    padding: 18px 30px;
+    color: var(--starlight-bright);
+    font-family: var(--font-body);
+    font-size: 1.1rem;
+    letter-spacing: 0.5px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), 
+                inset 0 0 12px rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(8px);
+    transition: all 0.3s ease;
+}
+
+.search-bubble-wrapper input:focus {
+    outline: none;
+    border-color: var(--starlight-bright);
+    box-shadow: 0 0 25px rgba(226, 192, 97, 0.35),
+                inset 0 0 8px rgba(0, 0, 0, 0.8);
+}
+
+.search-preview-matrix {
+    width: 100%;
+    background: rgba(4, 8, 18, 0.95);
+    border: 1px solid var(--celestial-gold-glow);
+    border-radius: 16px;
+    padding: 20px;
+    display: none; /* Controlled dynamically via JS */
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9), 
+                inset 0 0 20px rgba(226, 192, 97, 0.05);
+    backdrop-filter: blur(14px);
+    margin-top: -10px; /* Snug against the search capsule */
+    z-index: 5;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Compact Preview Cards inside the dropdown panel */
+.mini-preview-card {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(226, 192, 97, 0.1);
+    border-radius: 8px;
+    padding: 10px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    text-align: left;
+    width: 100%;
+    transition: all 0.25s ease;
+}
+
+.mini-preview-card:hover {
+    background: rgba(226, 192, 97, 0.06);
+    border-color: var(--celestial-gold);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
+}
+
+.mini-portrait {
+    width: 50px;
+    height: 70px;
+    border-radius: 4px;
+    object-fit: cover;
+    border: 1px solid var(--celestial-gold-glow);
+    background: var(--void-inset);
+}
+
+.mini-info h4 {
+    font-family: var(--font-heading);
+    color: var(--celestial-gold);
+    font-size: 1rem;
+    margin-bottom: 2px;
+}
+
+.mini-info p {
+    font-size: 0.72rem;
+    color: var(--starlight-dimmed);
+    letter-spacing: 0.5px;
+}
+
+/* Profile Structural Back Button */
+.back-to-archive-btn {
+    background: transparent;
+    border: 1px solid var(--celestial-gold-glow);
+    color: var(--celestial-gold);
+    padding: 10px 20px;
+    border-radius: 30px;
+    cursor: pointer;
+    font-family: var(--font-heading);
+    font-size: 0.85rem;
+    margin-bottom: 30px;
+    transition: all 0.3s ease;
+    align-self: flex-start;
+}
+
+.back-to-archive-btn:hover {
+    border-color: var(--starlight-bright);
+    color: var(--starlight-bright);
+    box-shadow: 0 0 15px rgba(255, 255, 255, 0.1);
+}
+
+/* Filter Dropdown Container Background & Styling */
+.filter-controls-container {
+    background: rgba(4, 8, 18, 0.95);
+    border: 1px solid var(--celestial-gold-glow);
+    border-radius: 16px;
+    padding: 24px;
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    flex-wrap: wrap;
+    width: 100%;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9), 
+                inset 0 0 20px rgba(226, 192, 97, 0.05);
+    backdrop-filter: blur(14px);
+    margin-top: -10px;
+    z-index: 4;
+}
+
+.filter-group {
+    border: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 160px;
+}
+
+.filter-group legend {
+    font-family: var(--font-heading);
+    color: var(--celestial-gold);
+    font-size: 0.9rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    border-bottom: 1px solid var(--celestial-gold-glow);
+    padding-bottom: 4px;
+    width: 100%;
+}
+
+.filter-group label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.85rem;
+    color: var(--starlight-dimmed);
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.filter-group label:hover {
+    color: var(--starlight-bright);
+}
+
+.filter-group input[type="radio"] {
+    accent-color: var(--celestial-gold);
+    cursor: pointer;
+}
+
+/* 4. Character Card Styling */
+.character-card {
+    background: var(--void-card);
+    border: 2px solid var(--celestial-gold);
+    border-radius: 12px;
+    width: 100%;
+    max-width: 460px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6),
+                0 0 15px var(--celestial-gold-glow);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition: transform 0.4s cubic-bezier(0.165, 0.84, 0.44, 1),
+                box-shadow 0.5s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+.character-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.8),
+                0 0 25px rgba(226, 192, 97, 0.5);
+}
+
+.character-card:hover .character-portrait-frame img {
+    transform: scale(1.04);
+}
+
+.card-top-row {
+    display: flex;
+    gap: 18px;
+}
+
+.character-portrait-frame {
+    width: 160px;
+    height: 240px;
+    border: 1px solid var(--celestial-gold-glow);
+    border-radius: 8px;
+    overflow: hidden;
+    background-color: var(--void-inset);
+    box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.8);
+    flex-shrink: 0;
+}
+
+.character-portrait-frame img {
+    width: 100%;
+    height: 100%;
+    padding: 2px;
+    border-radius: 8px;
+    object-fit: cover;
+    transition: transform 0.6s ease;
+}
+
+.identity-traits {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.character-traits {
+    font-family: var(--font-heading);
+    color: var(--celestial-gold);
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    border-bottom: 1px solid var(--celestial-gold-glow);
+    padding-bottom: 6px;
+    text-shadow: 0 0 8px rgba(226, 192, 97, 0.2);
+}
+
+.traits-summary {
+    background: var(--void-inset);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 6px;
+    padding: 10px 12px;
+    height: 100%;
+}
+
+.block-label {
+    font-family: var(--font-heading);
+    font-size: 0.8rem;
+    color: var(--celestial-gold);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+}
+
+.traits-list {
+    list-style-type: '✧ ';
+    list-style-position: inside;
+    font-size: 0.85rem;
+    color: var(--starlight-bright);
+    line-height: 1.6;
+}
+
+.traits-list li strong {
+    color: var(--celestial-gold);
+    font-weight: 500;
+    margin-right: 4px;
+}
+
+.magic-profile-banner {
+    background: linear-gradient(90deg, var(--celestial-gold-glow) 0%, rgba(0, 0, 0, 0) 100%);
+    border-left: 3px solid var(--celestial-gold);
+    padding: 8px 12px;
+    border-radius: 0 8px 8px 0;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.magic-label {
+    font-family: var(--font-heading);
+    color: var(--celestial-gold);
+    font-size: 0.85rem;
+    letter-spacing: 0.5px;
+}
+
+.magic-value {
+    font-size: 0.85rem;
+    font-style: italic;
+    color: var(--magic-glow-color);
+    letter-spacing: 0.3px;
+}
+
+.card-bottom-row {
+    display: flex;
+    gap: 14px;
+}
+
+.card-bottom-row h3 {
+    font-family: var(--font-heading);
+    font-size: 0.85rem;
+    color: var(--celestial-gold);
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    padding-bottom: 4px;
+}
+
+.biography-box,
+.creature-guide-box {
+    flex: 1;
+    background: var(--void-inset);
+    border: 1px solid rgba(255, 255, 255, 0.03);
+    border-radius: 6px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+}
+
+.biography-box p,
+.creature-bio {
+    font-size: 0.8rem;
+    color: var(--starlight-dimmed);
+    line-height: 1.4;
+    text-align: justify;
+}
+
+.creature-name {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--starlight-bright);
+    margin-bottom: 4px;
+}

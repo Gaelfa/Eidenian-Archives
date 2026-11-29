@@ -1,0 +1,186 @@
+/* Load AFTER character_card.css on both pages */
+
+/* Result cards are links now */
+a.mini-preview-card { text-decoration: none; color: inherit; }
+.no-results { color: var(--starlight-dimmed); font-size: 0.9rem; grid-column: 1 / -1; text-align: center; }
+.archive-hint { color: var(--starlight-dimmed); text-align: center; margin-top: 40px; font-size: 1rem; }
+
+/* Back button as a link */
+a.back-to-archive-btn { display: inline-block; text-decoration: none; margin: 10px 0 0; }
+
+/* Sheet page */
+.sheet-title {
+    font-family: var(--font-heading);
+    color: var(--celestial-gold);
+    letter-spacing: 3px;
+    font-size: 2.4rem;
+    margin-bottom: 24px;
+}
+#sheet { display: flex; flex-direction: column; gap: 24px; max-width: 1100px; }
+.sheet-top { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+.sheet-top .character-card:hover { transform: none; }
+
+.sheet-panel {
+    flex: 1;
+    min-width: 280px;
+    background: var(--void-card);
+    border: 1px solid var(--celestial-gold-glow);
+    border-radius: 12px;
+    padding: 22px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(8px);
+}
+.sheet-panel p { color: var(--starlight-dimmed); line-height: 1.7; margin-bottom: 12px; max-width: 70ch; }
+
+.detail-list { display: grid; grid-template-columns: max-content 1fr; gap: 10px 24px; }
+.detail-list dt { color: var(--celestial-gold); font-family: var(--font-heading); }
+.detail-list dd { color: var(--starlight-bright); line-height: 1.6; }
+
+.outfit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+.outfit img {
+    width: 100%; aspect-ratio: 2 / 3; object-fit: cover;
+    border: 1px solid var(--celestial-gold-glow); border-radius: 8px; background: var(--void-inset);
+}
+.outfit figcaption { text-align: center; color: var(--starlight-dimmed); font-size: 0.85rem; margin-top: 8px; }
+
+/* Filters button sits inside the search capsule */
+.search-bubble-wrapper { position: relative; }
+.search-bubble-wrapper input { padding-right: 130px; }
+.filter-toggle-btn {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    transform: translateY(-50%);
+    background: transparent;
+    border: 1px solid var(--celestial-gold-glow);
+    border-radius: 30px;
+    color: var(--celestial-gold);
+    font-family: var(--font-heading);
+    font-size: 0.85rem;
+    padding: 8px 18px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+.filter-toggle-btn:hover,
+.filter-toggle-btn[aria-expanded="true"] {
+    border-color: var(--celestial-gold);
+    background: rgba(226, 192, 97, 0.08);
+}
+.filter-toggle-btn:focus-visible,
+.filter-clear-btn:focus-visible { outline: 2px solid var(--starlight-bright); outline-offset: 2px; }
+
+.filter-clear-btn {
+    align-self: flex-end;
+    background: transparent;
+    border: 1px solid var(--celestial-gold-glow);
+    border-radius: 30px;
+    color: var(--starlight-dimmed);
+    font-family: var(--font-heading);
+    font-size: 0.8rem;
+    padding: 8px 16px;
+    cursor: pointer;
+}
+.filter-clear-btn:hover { color: var(--starlight-bright); border-color: var(--starlight-bright); }
+
+/* Active page highlight in the side nav (fixes the ".nav.active" selector) */
+.nav-links li.active a {
+    color: var(--celestial-gold);
+    background: rgba(226, 192, 97, 0.04);
+    border-left: 1px solid var(--celestial-gold);
+}
+
+/* Card Gallery */
+.gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 24px;
+    max-width: 1100px;
+}
+.gallery-tile {
+    display: flex;
+    flex-direction: column;
+    background: var(--void-card);
+    border: 2px solid var(--celestial-gold);
+    border-radius: 12px;
+    overflow: hidden;
+    text-decoration: none;
+    color: inherit;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 15px var(--celestial-gold-glow);
+    transition: transform 0.4s cubic-bezier(0.165, 0.84, 0.44, 1), box-shadow 0.5s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+.gallery-tile:hover,
+.gallery-tile:focus-visible {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.8), 0 0 25px rgba(226, 192, 97, 0.5);
+    outline: none;
+}
+.gallery-tile:focus-visible { border-color: var(--starlight-bright); }
+.gallery-tile img {
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    background: var(--void-inset);
+    border-bottom: 1px solid var(--celestial-gold-glow);
+}
+.gallery-info { padding: 14px; display: flex; flex-direction: column; gap: 4px; }
+.gallery-info h3 { font-family: var(--font-heading); color: var(--celestial-gold); font-size: 1.1rem; letter-spacing: 1px; }
+.gallery-species { color: var(--starlight-bright); font-size: 0.85rem; }
+.gallery-magic {
+    color: var(--starlight-dimmed);
+    font-size: 0.78rem;
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.gallery-magic strong { color: var(--celestial-gold); font-weight: 500; }
+
+@media (prefers-reduced-motion: reduce) {
+    .gallery-tile, .gallery-tile:hover { transition: none; transform: none; }
+}
+
+/* ===== Phone layout (screens 768px wide or less) =====
+   The side menu becomes a top bar and everything stacks into one column. */
+@media (max-width: 768px) {
+    body { display: block; }
+
+    .vault-nav {
+        position: sticky; top: 0; bottom: auto; width: 100%;
+        flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between;
+        padding: 10px 14px; border-right: none;
+        border-bottom: 1px solid rgba(226, 192, 97, 0.2);
+    }
+    .title { text-align: left; margin-bottom: 0; }
+    .title h1 { font-size: 1.4rem; letter-spacing: 3px; }
+    .title p { display: none; }
+    .nav-links { flex-direction: row; gap: 2px; flex-wrap: wrap; }
+    .nav-links a { font-size: 0.8rem; padding: 8px 10px; border-left: none; border-bottom: 1px solid transparent; }
+    .nav-links a:hover, .nav-links li.active a { border-left: none; border-bottom: 1px solid var(--celestial-gold); }
+
+    .workspace-container { margin-left: 0; padding: 20px 16px 40px; }
+    .sheet-title { font-size: 1.8rem; margin-bottom: 16px; }
+
+    /* Search + filters (font stays 16px+ so iOS doesn't zoom in when typing) */
+    .search-filter-hub { padding: 8px 0; gap: 14px; }
+    .search-bubble-wrapper input { padding: 14px 20px; padding-right: 96px; font-size: 1rem; }
+    .filter-toggle-btn { right: 8px; padding: 7px 14px; }
+    .search-preview-matrix { grid-template-columns: 1fr; padding: 12px; }
+    .filter-controls-container { padding: 16px; gap: 18px; justify-content: flex-start; }
+
+    /* Cards and character sheet */
+    .character-card { max-width: 100%; }
+    .card-top-row { flex-direction: column; align-items: center; }
+    .character-portrait-frame { width: 100%; max-width: 240px; height: auto; aspect-ratio: 2 / 3; }
+    .identity-traits { width: 100%; }
+    .sheet-top { flex-direction: column; }
+    .sheet-top .character-card, .sheet-panel { width: 100%; min-width: 0; }
+    .detail-list { grid-template-columns: 1fr; gap: 2px 0; }
+    .detail-list dd { margin-bottom: 10px; }
+    .outfit-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+    a.back-to-archive-btn { padding: 12px 22px; }
+
+    /* Gallery */
+    .gallery-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+    .gallery-info { padding: 10px; }
+}
