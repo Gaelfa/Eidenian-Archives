@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Library of Eiden, Archives</title>
+  <link href="character_card.css" rel="stylesheet" media="all">
+  <link href="character_sheet.css" rel="stylesheet" media="all">
+</head>
+<body>
+
+  <nav class="vault-nav">
+    <header class="title">
+      <h1>EIDEN</h1>
+      <p>Archives Codex</p>
+    </header>
+
+    <ul class="nav-links">
+      <li class="active"><a href="index.html">✧ The Archives</a></li>
+      <li><a href="card_gallery.html">✧ Card Gallery</a></li>
+      <li><a href="R_Web.html">✧ Relationship Web</a></li>
+    </ul>
+  </nav>
+
+  <main class="workspace-container">
+
+    <header class="search-filter-hub">
+      <form class="search-bubble-wrapper" id="search-form" onsubmit="handleSearchSubmit(event)">
+        <input type="text" placeholder="Search character attributes, names..." id="character-search" autocomplete="off">
+        <button type="button" class="filter-toggle-btn" id="filter-toggle" aria-expanded="false" aria-controls="filter-panel">Filters</button>
+      </form>
+
+      <!-- Hidden until the Filters button is clicked; options are built from data.js -->
+      <section class="filter-controls-container" id="filter-panel" hidden></section>
+
+      <!-- Empty until a search runs; app.js fills it with result cards -->
+      <section class="search-preview-matrix" id="search-preview-drawer" style="display: none;"></section>
+    </header>
+
+  </main>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
